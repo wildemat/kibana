@@ -149,6 +149,7 @@ const ebtAction = {
     DELETE: 'delete',
     RESTORE: 'restore',
     OPEN_CONNECTION: 'open_connection',
+    OPEN_IN_GRAPH: 'open_in_graph',
   },
   editKi: {
     EDIT: 'edit',

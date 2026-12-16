@@ -8,6 +8,7 @@
 import {
   EuiAccordion,
   EuiBadge,
+  EuiButtonEmpty,
   EuiButtonGroup,
   EuiEmptyPrompt,
   EuiFlexGroup,
@@ -32,7 +33,7 @@ import { CONTEXT_ENGINE_UI_EBT } from '../../../../../common/telemetry';
 import type { KiDocument } from '../../../../../common/http_api/knowledge_indicators';
 import { useCanWriteContextEngine } from '../../../hooks/use_can_write_context_engine';
 import { useKi } from '../../../hooks/use_ki';
-import type { SelectedKi } from '../../../hooks/use_selected_ki';
+import { useSelectedKi, type SelectedKi } from '../../../hooks/use_selected_ki';
 import { getKiDisplayTitle } from '../list/list_ki_helpers';
 import { KiFormattedDate } from '../shared/ki_formatted_date';
 import { KiStatusBadge } from '../shared/ki_status_badge';
@@ -130,6 +131,7 @@ export const KiViewer = ({ aiIndexId, selectedKi: { kiId, index } }: KiViewerPro
     enabled: index.length > 0,
   });
   const canWrite = useCanWriteContextEngine();
+  const { getKiGraphLinkProps } = useSelectedKi();
   const {
     isEditing,
     startEditing,
@@ -224,10 +226,8 @@ export const KiViewer = ({ aiIndexId, selectedKi: { kiId, index } }: KiViewerPro
   const canEdit = canWrite && !isDeleted;
   const showActions = canWrite && document !== undefined && !isEditing;
   const shownMode: KiViewerMode = isEditing ? 'content' : mode;
-  const showConnections =
-    shownMode === 'content' &&
-    document !== undefined &&
-    isDreamedKiType(getKiTreeType(document.type));
+  const isDreamed = document !== undefined && isDreamedKiType(getKiTreeType(document.type));
+  const showConnections = shownMode === 'content' && isDreamed;
 
   return (
     <EuiPanel hasBorder paddingSize="l" css={styles.panel} data-test-subj="contextKiViewer">
@@ -251,6 +251,26 @@ export const KiViewer = ({ aiIndexId, selectedKi: { kiId, index } }: KiViewerPro
             <EuiSkeletonTitle size="xs" data-test-subj="contextKiViewerTitleLoading" />
           )}
         </EuiFlexItem>
+        {isDreamed ? (
+          <EuiFlexItem grow={false}>
+            <EuiButtonEmpty
+              size="s"
+              iconType="graphApp"
+              isDisabled={isEditing}
+              {...getKiGraphLinkProps({ id: ki?.id ?? kiId, index })}
+              data-test-subj="contextKiViewerOpenInGraph"
+              {...getEbtProps({
+                element: CONTEXT_ENGINE_UI_EBT.element.viewKiPage,
+                action: CONTEXT_ENGINE_UI_EBT.action.viewKi.OPEN_IN_GRAPH,
+              })}
+            >
+              <FormattedMessage
+                id="xpack.contextEngine.viewKi.openInGraph"
+                defaultMessage="Open in graph"
+              />
+            </EuiButtonEmpty>
+          </EuiFlexItem>
+        ) : null}
         <EuiFlexItem grow={false}>
           <EuiButtonGroup
             legend={i18n.translate('xpack.contextEngine.viewKi.mode.legend', {

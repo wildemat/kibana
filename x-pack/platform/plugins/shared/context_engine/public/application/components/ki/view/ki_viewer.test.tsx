@@ -215,6 +215,37 @@ describe('KiViewer', () => {
     });
   });
 
+  describe('open in graph', () => {
+    it('links an entity to the graph with the document selected', () => {
+      renderViewer({ ki: entityKi });
+
+      expect(screen.getByTestId('contextKiViewerOpenInGraph')).toHaveAttribute(
+        'href',
+        '/ai_index/sample-ki/knowledge_documents/backing-1?doc=ki-1&mode=graph'
+      );
+    });
+
+    it('links a document stored with several types by its lowest type', () => {
+      renderViewer({
+        ki: {
+          ...defaultKi,
+          document: {
+            ...defaultKi.document,
+            type: ['fact.glossary', 'entity.service'] as unknown as string,
+          },
+        },
+      });
+
+      expect(screen.getByTestId('contextKiViewerOpenInGraph')).toBeInTheDocument();
+    });
+
+    it('has no graph link for a type dreaming does not write', () => {
+      renderViewer();
+
+      expect(screen.queryByTestId('contextKiViewerOpenInGraph')).not.toBeInTheDocument();
+    });
+  });
+
   it('shows loading placeholders', () => {
     renderViewer({ ki: undefined, isLoading: true });
     expect(screen.getByTestId('contextKiViewerTitleLoading')).toBeInTheDocument();
